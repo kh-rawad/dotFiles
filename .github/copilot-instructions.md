@@ -8,7 +8,7 @@
 - Packaging command: `./package.sh`
   - This stages an install into a temporary `HOME`, sets `PACKAGING_START=true`, runs `./install.sh`, then creates `dotfiles_package_*.tar.gz`.
 - CI smoke test:
-  - `./install.sh`
+  - `printf 'yes\n' | ./install.sh`
   - `source ~/.bashrc`
 - Linting is configured in GitHub Actions via MegaLinter in `.github/workflows/staging.yml`.
   - There is no checked-in local lint wrapper command.

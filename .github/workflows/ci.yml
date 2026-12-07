@@ -18,7 +18,7 @@ jobs:
       - name: Install the files
         run: |
           echo "$GITHUB_WORKSPACE"
-          ./install.sh
+          printf 'yes\n' | ./install.sh
 
       - name: Run source bashrc
         shell: bash
