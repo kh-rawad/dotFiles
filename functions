@@ -291,7 +291,7 @@ function run_install_script() {
     echo "$dest Installation completed successfully."
 }
 
-function install_from_source() {
+function install_from_source() (
     # Usage: install_from_source <url> <binary_name> [destination_dir]
     # Downloads a tar.gz, extracts it, runs ./configure && make, and copies binary to destination
     # Default destination: $HOME/.local/bin
@@ -355,7 +355,7 @@ function install_from_source() {
     popd > /dev/null || return 1
     popd > /dev/null || return 1
     echo "Installation complete! $bin_name installed to $dest_dir/$bin_name"
-}
+)
 
 function y() {
     local tmp; tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd

@@ -20,15 +20,15 @@ build_localdist() {
   local LOCALDIST_DIR="./localdist"
   local LOCALDIST_DOTFILES_DIR="${LOCALDIST_DIR}/.config/dotfiles"
 
-  rm -rf "$LOCALDIST_DIR"
-  mkdir -p "$LOCALDIST_DOTFILES_DIR"
+  rm -rf "$LOCALDIST_DIR" || return 1
+  mkdir -p "$LOCALDIST_DOTFILES_DIR" || return 1
 
-  cp -f SHELLS/BASH/bashrc "${LOCALDIST_DIR}/.bashrc"
-  cp -f SHELLS/ZSH/zshrc "${LOCALDIST_DIR}/.zshrc"
-  cp -f SHELLS/ZSH/zshenv "${LOCALDIST_DIR}/.zshenv"
-  cp -f aliases "${LOCALDIST_DOTFILES_DIR}/aliases"
-  cp -f exports "${LOCALDIST_DOTFILES_DIR}/exports"
-  cp -f functions "${LOCALDIST_DOTFILES_DIR}/functions"
+  cp -f SHELLS/BASH/bashrc "${LOCALDIST_DIR}/.bashrc" || return 1
+  cp -f SHELLS/ZSH/zshrc "${LOCALDIST_DIR}/.zshrc" || return 1
+  cp -f SHELLS/ZSH/zshenv "${LOCALDIST_DIR}/.zshenv" || return 1
+  cp -f aliases "${LOCALDIST_DOTFILES_DIR}/aliases" || return 1
+  cp -f exports "${LOCALDIST_DOTFILES_DIR}/exports" || return 1
+  cp -f functions "${LOCALDIST_DOTFILES_DIR}/functions" || return 1
 
   export LOCALDIST_EXPORTS="${LOCALDIST_DOTFILES_DIR}/exports"
   export LOCALDIST_ALIASES="${LOCALDIST_DOTFILES_DIR}/aliases"
@@ -71,7 +71,7 @@ else
       exit 1
     fi
   elif grep -qiE "debian|ubuntu|mint" /etc/*release; then
-    if ! (sudo apt update -y && sudo apt install -y vim curl wget git zsh unzip stow bison libevent-dev); then
+    if ! (sudo apt update -y && sudo apt install -y vim curl wget git zsh unzip stow bison libevent-dev libncurses-dev build-essential); then
       echo "Failed to install dependencies"
       popd >/dev/null || true
       exit 1
@@ -83,7 +83,12 @@ fi
 echo "################################################################"
 echo "Installing applications"
 echo "################################################################"
-build_localdist
+if ! build_localdist; then
+  echo "Failed to prepare dotfiles staging directory"
+  popd >/dev/null || true
+  exit 1
+fi
+install_failed=0
 
 for app in ./APPS/*; do
   [[ "$app" == *.md ]] && continue
@@ -93,6 +98,7 @@ for app in ./APPS/*; do
     echo "<<< Finished installing $app"
   else
     echo "<<< Failed installing $app (exit code: $?)"
+    install_failed=1
   fi
   echo -e "\n---------------------------------------------------------------\n"
 done
@@ -108,6 +114,7 @@ for pref in ./PREFS/*; do
     echo "<<< Finished running $pref"
   else
     echo "<<< Failed running $pref (exit code: $?)"
+    install_failed=1
   fi
   echo -e "\n---------------------------------------------------------------"
 done
@@ -119,19 +126,24 @@ echo "################################################################"
 if [[ -d "$DOTFILES_FOLDER" ]]; then
   echo "DotFiles folder exists continue"
 else
-  mkdir -p "$DOTFILES_FOLDER"
+  mkdir -p "$DOTFILES_FOLDER" || install_failed=1
 fi
 echo "Installing BashRC"
-cp -f localdist/.bashrc "$HOME/.bashrc"
+cp -f localdist/.bashrc "$HOME/.bashrc" || install_failed=1
 echo "Installing ZshRC"
-cp -f localdist/.zshrc "$HOME/.zshrc"
+cp -f localdist/.zshrc "$HOME/.zshrc" || install_failed=1
 echo "Installing Zsh environment"
-cp -f localdist/.zshenv "$HOME/.zshenv"
+cp -f localdist/.zshenv "$HOME/.zshenv" || install_failed=1
 echo "Installing Dotfiles config"
-cp -rf localdist/.config/dotfiles/. "$DOTFILES_FOLDER/"
+cp -rf localdist/.config/dotfiles/. "$DOTFILES_FOLDER/" || install_failed=1
 
 # ── Return to caller's original directory ─────────────────────────────────────
 popd >/dev/null || true
 echo "################################################################"
-echo "Done — back in $(pwd)"
+if (( install_failed )); then
+  echo "Installation completed with errors — back in $(pwd)"
+else
+  echo "Done — back in $(pwd)"
+fi
 echo "################################################################"
+exit "$install_failed"

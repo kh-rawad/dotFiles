@@ -7,21 +7,23 @@
 
 echo "--- Installing GitHub Copilot CLI"
 if [[ $OSTYPE == 'darwin'* ]]; then
-    brew install --cask github-copilot
+    brew install --cask github-copilot || return 1
 else
-    rm -rf "$HOME/.nvm/versions/node/v16.20.2/lib/node_modules/@github/copilot"
-    npm install -g @github/copilot
+    npm install -g @github/copilot || return 1
 fi
 
 ## install copilot vim plugin
 echo "--- Installing GitHub Copilot Vim Plugin"
 if [[ $OSTYPE == 'darwin'* ]]; then
-    git clone --depth=1 https://github.com/github/copilot.vim.git \
-        "$HOME/.config/nvim/pack/github/start/copilot.vim"
+    if [[ ! -d "$HOME/.config/nvim/pack/github/start/copilot.vim" ]]; then
+        git clone --depth=1 https://github.com/github/copilot.vim.git \
+            "$HOME/.config/nvim/pack/github/start/copilot.vim" || return 1
+    fi
 else
-    rm -rf "$HOME/.vim/pack/github/start/copilot.vim"
-    git clone --depth=1 https://github.com/github/copilot.vim.git \
-        "$HOME/.vim/pack/github/start/copilot.vim"
+    if [[ ! -d "$HOME/.vim/pack/github/start/copilot.vim" ]]; then
+        git clone --depth=1 https://github.com/github/copilot.vim.git \
+            "$HOME/.vim/pack/github/start/copilot.vim" || return 1
+    fi
     echo "^^ Open Vim and run :Copilot setup to complete installation"
 fi
 

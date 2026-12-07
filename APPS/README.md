@@ -52,6 +52,10 @@ Failure is handled gracefully — `install.sh` prints `exit code: $?` on
 failure and continues to the next app.  **Never call `exit 1`** inside an
 `.app` file; use `return 1` so sourcing continues.
 
+The Vim installer installs vim-plug when missing and runs plugin installation
+non-interactively, with diagnostic output visible.
+The NVM installer selects Node.js 22, as required by coc.nvim.
+
 ---
 
 ## Available helpers (`../functions`)
