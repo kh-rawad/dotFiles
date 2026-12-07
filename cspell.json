@@ -62,6 +62,7 @@
     "kubectx",
     "laststatus",
     "libevent",
+    "libncurses",
     "listchars",
     "localdist",
     "mapleader",
