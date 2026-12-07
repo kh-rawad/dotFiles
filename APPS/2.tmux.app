@@ -8,29 +8,29 @@ echo "--- Installing tmux from source"
 # installed at ~/.local/bin/tmux.
 VERSION="3.6a"
 
-#sudo apt-get install bison libevent-dev
-
 if [[ $OSTYPE == 'linux'* ]]; then
     if "$HOME/.local/bin/tmux" -V 2>/dev/null | grep -q "tmux ${VERSION}"; then
         echo "--- Tmux ${VERSION} is already installed"
     elif grep -Eqi 'debian|ubuntu|mint' /etc/*release 2>/dev/null; then
-        TMUX_DIR="tmux-${VERSION}"
-        TMUX_TAR="${TMUX_DIR}.tar.gz"
-
-        wget "https://github.com/tmux/tmux/releases/download/${VERSION}/${TMUX_TAR}" || {
-            echo "--- Failed to download tmux. Aborting."
+        if ! command -v make >/dev/null 2>&1; then
+            echo "--- Building tmux requires a C compiler and make (Debian/Ubuntu: build-essential)."
             return 1
-        }
+        fi
 
-        tar -zxf "$TMUX_TAR"
-        cd "$TMUX_DIR" || { echo "--- Failed to enter tmux directory"; return 1; }
-
-        ./configure --prefix="$HOME/.local"
-        make && make install
-
+        if ! (
+            tmpdir=$(mktemp -d) &&
+            trap 'rm -rf -- "$tmpdir"' EXIT &&
+            cd "$tmpdir" &&
+            wget "https://github.com/tmux/tmux/releases/download/${VERSION}/tmux-${VERSION}.tar.gz" &&
+            tar -zxf "tmux-${VERSION}.tar.gz" &&
+            cd "tmux-${VERSION}" &&
+            ./configure --prefix="$HOME/.local" &&
+            make && make install
+        ); then
+            echo "--- Tmux build or installation failed. Check build dependencies, including a C compiler, make, libevent, and ncurses."
+            return 1
+        fi
         echo "--- Tmux ${VERSION} installed successfully"
-        cd ..
-        rm -rf "$TMUX_DIR" "$TMUX_TAR"
     else
         echo "--- Unsupported Linux distribution. Please install tmux manually."
     fi

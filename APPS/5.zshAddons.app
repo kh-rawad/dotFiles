@@ -5,11 +5,29 @@
 # release tarballs.
 
 echo "--- Installing oh-my-zsh"
-rm -rf "$HOME/.oh-my-zsh"
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+if [[ -d "$HOME/.oh-my-zsh" ]]; then
+    echo "--- Oh My Zsh already installed"
+else
+    installer="$(mktemp)" || return 1
+    if ! curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh -o "$installer"; then
+        rm -f "$installer"
+        echo "--- Failed to download Oh My Zsh installer"
+        return 1
+    fi
+    if ! sh "$installer" "" --unattended; then
+        rm -f "$installer"
+        echo "--- Failed to install Oh My Zsh"
+        return 1
+    fi
+    rm -f "$installer"
+fi
 
 echo "--- Installing zsh-autosuggestions"
-rm -rf "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions"
-git clone https://github.com/zsh-users/zsh-autosuggestions "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions"
+if [[ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions" ]]; then
+    git clone https://github.com/zsh-users/zsh-autosuggestions "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions" || {
+        echo "--- Failed to install zsh-autosuggestions"
+        return 1
+    }
+fi
 
 echo "--- zsh addons installed successfully"

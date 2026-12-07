@@ -16,10 +16,14 @@ elif is_termux; then
 else
     # [[ ! -d $HOME/.fzf ]] && git clone --depth 1 https://github.com/junegunn/fzf.git $HOME/.fzf
     # $HOME/.fzf/install --key-bindings --no-completion --no-update-rc
-    run_install_script \
-        https://github.com/junegunn/fzf.git \
-        "$HOME/.fzf" \
-        ./install --key-bindings --completion --no-update-rc --xdg
+    if [[ -d "$HOME/.fzf" ]]; then
+        "$HOME/.fzf/install" --key-bindings --completion --no-update-rc --xdg || return 1
+    else
+        ( run_install_script \
+            https://github.com/junegunn/fzf.git \
+            "$HOME/.fzf" \
+            ./install --key-bindings --completion --no-update-rc --xdg ) || return 1
+    fi
 fi
 
 FZF_BLOCK='#[DOTFILES_FZF]

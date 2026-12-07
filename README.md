@@ -50,8 +50,12 @@ On a fresh system, `setEnv` detects the OS/arch and `install.sh` handles the res
 2. **Installs dependencies** (optional, interactive) — Offers to install base tools via the right package manager:
    - **Termux**: `pkg install vim curl wget git zsh tmux nodejs-lts stow unzip`
    - **macOS**: `brew install vim curl wget git tmux stow`
-   - **Debian/Ubuntu/Mint**: `apt install vim curl wget git zsh unzip stow bison libevent-dev`
+   - **Debian/Ubuntu/Mint**: `apt install vim curl wget git zsh unzip stow bison libevent-dev libncurses-dev build-essential`
    - Skippable — set `PACKAGING_START` to any value to bypass the prompt.
+
+   Building tmux and PV from source requires a C compiler and `make`,
+   including when dependency installation is skipped.
+   The NVM installer selects Node.js 22 for Vim's coc.nvim plugin.
 
 3. **Builds a local dist** — Assembles a temporary `localdist/` tree with the right file layout:
 
@@ -65,9 +69,9 @@ On a fresh system, `setEnv` detects the OS/arch and `install.sh` handles the res
        └── functions
    ```
 
-4. **Runs app installers** — Sources every file in `APPS/` in order. Each `.app` file is responsible for installing one tool (nvm, vim, tmux, zsh, fzf, k9s, helm, etc.). Failures are reported but don't stop the run.
+4. **Runs app installers** — Sources every file in `APPS/` in order. Each `.app` file is responsible for installing one tool (nvm, vim, tmux, zsh, fzf, k9s, helm, etc.). Failures are reported but don't stop the run; the installer exits nonzero if an app or preference fails.
 
-5. **Runs preferences** — Sources every file in `PREFS/` to apply post-install settings (git config, shell finalization).
+5. **Runs preferences** — Sources every file in `PREFS/` to apply post-install settings (git config, shell finalization). Existing Git settings are preserved.
 
 6. **Installs dotfiles** — Copies the assembled `localdist/` contents into `~` and `$DOTFILES_FOLDER` (default `~/.config/dotfiles`).
 
